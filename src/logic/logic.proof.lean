@@ -1,13 +1,12 @@
 import «logic.def»
 
-set_option loom.semantics.termination "total"
-set_option loom.semantics.choice "demonic"
+set_option velvet.semantics.termination "total"
 
 prove_correct expenseDelta by
-  unfold Pure.expenseDelta; loom_solve
+  velvet_vcgen [expenseDelta] with finish [Pure.expenseDelta]
 
 prove_correct settlementDelta by
-  unfold Pure.settlementDelta; loom_solve
+  velvet_vcgen [settlementDelta] with finish [Pure.settlementDelta]
 
 -- Step lemmas for the recursive spec helpers, used to discharge
 -- computeBalance's loop invariants via grind hints below.
@@ -37,9 +36,8 @@ theorem balanceOverSettlements_zero (settFrom settTo settAmounts : Array Int) (m
   unfold Pure.balanceOverSettlements; simp
 
 prove_correct computeBalance by
-  loom_goals_intro
-  all_goals strip_withname
-  all_goals (try unfold WithName at *)
+  velvet_vcgen [computeBalance]
+  all_goals expose_names
   all_goals (first
     | (have h := balanceOverExpenses_step paidBy amounts shares ↑member i
        simp only [Pure.expenseDelta] at h
@@ -110,10 +108,9 @@ theorem allSettlementsValid_push (settlements : Array Settlement) (s : Settlemen
 section StepProof
 set_option maxHeartbeats 400000
 prove_correct step by
-  unfold Pure.step
-  loom_goals_intro
-  all_goals strip_withname
-  all_goals (try unfold WithName at *)
+  velvet_vcgen [step]
+  all_goals expose_names
+  all_goals simp only [Pure.step]
   -- Handle each leftover VC: memberCount (rfl), !validAction → result = model, inv preservation.
   all_goals (first
     | rfl
