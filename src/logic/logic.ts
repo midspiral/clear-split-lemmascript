@@ -33,9 +33,10 @@ export interface Model {
 
 //@ pure
 function sumTo(arr: number[], n: number): number {
-  //@ type n nat
+  //@ requires 0 <= n
   //@ requires n <= arr.length
-  if (n === 0) return 0;
+  //@ decreases n
+  if (n <= 0) return 0;
   return sumTo(arr, n - 1) + arr[n - 1];
 }
 
@@ -59,22 +60,24 @@ function settlementDelta(from: number, to: number, amount: number, member: numbe
 
 //@ pure
 export function balanceOverExpenses(paidBy: number[], amounts: number[], shares: number[], member: number, n: number): number {
-  //@ type n nat
+  //@ requires 0 <= n
   //@ requires n <= paidBy.length
   //@ requires n <= amounts.length
   //@ requires n <= shares.length
-  if (n === 0) return 0;
+  //@ decreases n
+  if (n <= 0) return 0;
   return balanceOverExpenses(paidBy, amounts, shares, member, n - 1)
     + expenseDelta(paidBy[n - 1], amounts[n - 1], shares[n - 1], member);
 }
 
 //@ pure
 export function balanceOverSettlements(settFrom: number[], settTo: number[], settAmounts: number[], member: number, n: number): number {
-  //@ type n nat
+  //@ requires 0 <= n
   //@ requires n <= settFrom.length
   //@ requires n <= settTo.length
   //@ requires n <= settAmounts.length
-  if (n === 0) return 0;
+  //@ decreases n
+  if (n <= 0) return 0;
   return balanceOverSettlements(settFrom, settTo, settAmounts, member, n - 1)
     + settlementDelta(settFrom[n - 1], settTo[n - 1], settAmounts[n - 1], member);
 }
@@ -90,10 +93,11 @@ function validExpense(e: Expense, memberCount: number): boolean {
 
 //@ pure
 function allExpensesValid(expenses: Expense[], n: number, memberCount: number): boolean {
-  //@ type n nat
   //@ type memberCount nat
+  //@ requires 0 <= n
   //@ requires n <= expenses.length
-  if (n === 0) return true;
+  //@ decreases n
+  if (n <= 0) return true;
   return validExpense(expenses[n - 1], memberCount) && allExpensesValid(expenses, n - 1, memberCount);
 }
 
@@ -105,10 +109,11 @@ function validSettlement(s: Settlement, memberCount: number): boolean {
 
 //@ pure
 function allSettlementsValid(settlements: Settlement[], n: number, memberCount: number): boolean {
-  //@ type n nat
   //@ type memberCount nat
+  //@ requires 0 <= n
   //@ requires n <= settlements.length
-  if (n === 0) return true;
+  //@ decreases n
+  if (n <= 0) return true;
   return validSettlement(settlements[n - 1], memberCount) && allSettlementsValid(settlements, n - 1, memberCount);
 }
 

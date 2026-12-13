@@ -6,35 +6,38 @@ import «logic.types»
 
 set_option velvet.semantics.termination "total"
 
-method sumTo (arr : Array Int) (n : Nat) returns (res : Int)
-  requires require_1: (n ≤ arr.size : Prop)
+method sumTo (arr : Array Int) (n : Int) returns (res : Int)
+  requires require_1: (0 ≤ n : Prop)
+  requires require_2: (n ≤ arr.size : Prop)
   do
     return Pure.sumTo arr n
 
 method expenseDelta (paidBy : Int) (amount : Int) (share : Int) (member : Int) returns (res : Int)
-  ensures ensures_1: (paidBy = member → res = amount - share : Prop)
-  ensures ensures_2: (paidBy ≠ member → res = 0 - share : Prop)
+  ensures ensures_1: (paidBy = member → res = (amount : Int) - (share : Int) : Prop)
+  ensures ensures_2: (paidBy ≠ member → res = (0 : Int) - (share : Int) : Prop)
   do
     return Pure.expenseDelta paidBy amount share member
 
 method settlementDelta («from» : Int) («to» : Int) (amount : Int) (member : Int) returns (res : Int)
   ensures ensures_1: («from» = member → res = amount : Prop)
-  ensures ensures_2: («to» = member → «from» ≠ member → res = 0 - amount : Prop)
+  ensures ensures_2: («to» = member → «from» ≠ member → res = (0 : Int) - (amount : Int) : Prop)
   ensures ensures_3: («from» ≠ member → «to» ≠ member → res = 0 : Prop)
   do
     return Pure.settlementDelta «from» «to» amount member
 
-method balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Array Int) (member : Int) (n : Nat) returns (res : Int)
-  requires require_1: (n ≤ paidBy.size : Prop)
-  requires require_2: (n ≤ amounts.size : Prop)
-  requires require_3: (n ≤ shares.size : Prop)
+method balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Array Int) (member : Int) (n : Int) returns (res : Int)
+  requires require_1: (0 ≤ n : Prop)
+  requires require_2: (n ≤ paidBy.size : Prop)
+  requires require_3: (n ≤ amounts.size : Prop)
+  requires require_4: (n ≤ shares.size : Prop)
   do
     return Pure.balanceOverExpenses paidBy amounts shares member n
 
-method balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Nat) returns (res : Int)
-  requires require_1: (n ≤ settFrom.size : Prop)
-  requires require_2: (n ≤ settTo.size : Prop)
-  requires require_3: (n ≤ settAmounts.size : Prop)
+method balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Int) returns (res : Int)
+  requires require_1: (0 ≤ n : Prop)
+  requires require_2: (n ≤ settFrom.size : Prop)
+  requires require_3: (n ≤ settTo.size : Prop)
+  requires require_4: (n ≤ settAmounts.size : Prop)
   do
     return Pure.balanceOverSettlements settFrom settTo settAmounts member n
 
@@ -42,8 +45,9 @@ method validExpense (e : Expense) (memberCount : Nat) returns (res : Bool)
   do
     return Pure.validExpense e memberCount
 
-method allExpensesValid (expenses : Array Expense) (n : Nat) (memberCount : Nat) returns (res : Bool)
-  requires require_1: (n ≤ expenses.size : Prop)
+method allExpensesValid (expenses : Array Expense) (n : Int) (memberCount : Nat) returns (res : Bool)
+  requires require_1: (0 ≤ n : Prop)
+  requires require_2: (n ≤ expenses.size : Prop)
   do
     return Pure.allExpensesValid expenses n memberCount
 
@@ -51,8 +55,9 @@ method validSettlement (s : Settlement) (memberCount : Nat) returns (res : Bool)
   do
     return Pure.validSettlement s memberCount
 
-method allSettlementsValid (settlements : Array Settlement) (n : Nat) (memberCount : Nat) returns (res : Bool)
-  requires require_1: (n ≤ settlements.size : Prop)
+method allSettlementsValid (settlements : Array Settlement) (n : Int) (memberCount : Nat) returns (res : Bool)
+  requires require_1: (0 ≤ n : Prop)
+  requires require_2: (n ≤ settlements.size : Prop)
   do
     return Pure.allSettlementsValid settlements n memberCount
 
@@ -78,7 +83,7 @@ method computeBalance (paidBy : Array Int) (amounts : Array Int) (shares : Array
     while i < expenseCount
       invariant invariant_1: (i ≤ expenseCount : Prop)
       invariant invariant_2: (balance = Pure.balanceOverExpenses paidBy amounts shares member i : Prop)
-      decreasing expenseCount - i
+      decreasing Int.toNat ((expenseCount : Int) - (i : Int))
     do
       let _t0 ← expenseDelta paidBy[i]! amounts[i]! shares[i]! member
       balance := balance + _t0
@@ -87,7 +92,7 @@ method computeBalance (paidBy : Array Int) (amounts : Array Int) (shares : Array
     while j < settlementCount
       invariant invariant_3: (j ≤ settlementCount : Prop)
       invariant invariant_4: (balance = Pure.balanceOverExpenses paidBy amounts shares member expenseCount + Pure.balanceOverSettlements settFrom settTo settAmounts member j : Prop)
-      decreasing settlementCount - j
+      decreasing Int.toNat ((settlementCount : Int) - (j : Int))
     do
       let _t1 ← settlementDelta settFrom[j]! settTo[j]! settAmounts[j]! member
       balance := balance + _t1

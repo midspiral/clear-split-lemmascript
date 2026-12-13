@@ -28,56 +28,61 @@ deriving Repr, Inhabited, DecidableEq
 
 namespace Pure
 
-def sumTo (arr : Array Int) (n : Nat) : Int :=
-  if n = 0 then
+def sumTo (arr : Array Int) (n : Int) : Int :=
+  if n ≤ 0 then
     0
   else
-    sumTo arr (n - 1) + arr[n - 1]!
+    sumTo arr ((n : Int) - (1 : Int)) + arr[((n : Int) - (1 : Int)).toNat]!
+termination_by Int.toNat n
 
 def expenseDelta (paidBy : Int) (amount : Int) (share : Int) (member : Int) : Int :=
   if paidBy = member then
-    amount - share
+    (amount : Int) - (share : Int)
   else
-    0 - share
+    (0 : Int) - (share : Int)
 
 def settlementDelta («from» : Int) («to» : Int) (amount : Int) (member : Int) : Int :=
   if «from» = member then
     amount
   else
     if «to» = member then
-      0 - amount
+      (0 : Int) - (amount : Int)
     else
       0
 
-def balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Array Int) (member : Int) (n : Nat) : Int :=
-  if n = 0 then
+def balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Array Int) (member : Int) (n : Int) : Int :=
+  if n ≤ 0 then
     0
   else
-    balanceOverExpenses paidBy amounts shares member (n - 1) + expenseDelta paidBy[n - 1]! amounts[n - 1]! shares[n - 1]! member
+    balanceOverExpenses paidBy amounts shares member ((n : Int) - (1 : Int)) + expenseDelta paidBy[((n : Int) - (1 : Int)).toNat]! amounts[((n : Int) - (1 : Int)).toNat]! shares[((n : Int) - (1 : Int)).toNat]! member
+termination_by Int.toNat n
 
-def balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Nat) : Int :=
-  if n = 0 then
+def balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Int) : Int :=
+  if n ≤ 0 then
     0
   else
-    balanceOverSettlements settFrom settTo settAmounts member (n - 1) + settlementDelta settFrom[n - 1]! settTo[n - 1]! settAmounts[n - 1]! member
+    balanceOverSettlements settFrom settTo settAmounts member ((n : Int) - (1 : Int)) + settlementDelta settFrom[((n : Int) - (1 : Int)).toNat]! settTo[((n : Int) - (1 : Int)).toNat]! settAmounts[((n : Int) - (1 : Int)).toNat]! member
+termination_by Int.toNat n
 
 def validExpense (e : Expense) (memberCount : Nat) : Bool :=
   e.paidBy ≥ 0 ∧ e.paidBy < memberCount ∧ e.amount ≥ 0 ∧ (e.shares).size = memberCount ∧ sumTo e.shares memberCount = e.amount
 
-def allExpensesValid (expenses : Array Expense) (n : Nat) (memberCount : Nat) : Bool :=
-  if n = 0 then
+def allExpensesValid (expenses : Array Expense) (n : Int) (memberCount : Nat) : Bool :=
+  if n ≤ 0 then
     true
   else
-    validExpense expenses[n - 1]! memberCount ∧ allExpensesValid expenses (n - 1) memberCount
+    validExpense expenses[((n : Int) - (1 : Int)).toNat]! memberCount ∧ allExpensesValid expenses ((n : Int) - (1 : Int)) memberCount
+termination_by Int.toNat n
 
 def validSettlement (s : Settlement) (memberCount : Nat) : Bool :=
   s.«from» ≥ 0 ∧ s.«to» ≥ 0 ∧ s.«from» < memberCount ∧ s.«to» < memberCount ∧ s.«from» ≠ s.«to» ∧ s.amount ≥ 0
 
-def allSettlementsValid (settlements : Array Settlement) (n : Nat) (memberCount : Nat) : Bool :=
-  if n = 0 then
+def allSettlementsValid (settlements : Array Settlement) (n : Int) (memberCount : Nat) : Bool :=
+  if n ≤ 0 then
     true
   else
-    validSettlement settlements[n - 1]! memberCount ∧ allSettlementsValid settlements (n - 1) memberCount
+    validSettlement settlements[((n : Int) - (1 : Int)).toNat]! memberCount ∧ allSettlementsValid settlements ((n : Int) - (1 : Int)) memberCount
+termination_by Int.toNat n
 
 def inv (model : Model) : Bool :=
   allExpensesValid model.expenses (model.expenses).size model.memberCount ∧ allSettlementsValid model.settlements (model.settlements).size model.memberCount

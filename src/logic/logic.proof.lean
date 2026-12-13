@@ -16,7 +16,7 @@ theorem balanceOverExpenses_step
     Pure.balanceOverExpenses paidBy amounts shares member i
       + Pure.expenseDelta paidBy[i]! amounts[i]! shares[i]! member := by
   conv_lhs => unfold Pure.balanceOverExpenses
-  simp [show ¬(i + 1 = 0) from by omega, show i + 1 - 1 = i from by omega]
+  simp [show (↑i : Int) + 1 - 1 = ↑i from by omega]
 
 theorem balanceOverSettlements_step
     (settFrom settTo settAmounts : Array Int) (member : Int) (j : Nat) :
@@ -24,7 +24,7 @@ theorem balanceOverSettlements_step
     Pure.balanceOverSettlements settFrom settTo settAmounts member j
       + Pure.settlementDelta settFrom[j]! settTo[j]! settAmounts[j]! member := by
   conv_lhs => unfold Pure.balanceOverSettlements
-  simp [show ¬(j + 1 = 0) from by omega, show j + 1 - 1 = j from by omega]
+  simp [show (↑j : Int) + 1 - 1 = ↑j from by omega]
 
 -- balanceOverExpenses ... 0 = 0 (and same for settlements) — for init VCs.
 theorem balanceOverExpenses_zero (paidBy amounts shares : Array Int) (member : Int) :
@@ -69,7 +69,8 @@ theorem allExpensesValid_prefix (arr : Array Expense) (e : Expense) (n : Nat) (m
   | succ k ih =>
     have hk : k ≤ arr.size := by omega
     unfold Pure.allExpensesValid
-    simp only [show ¬(k + 1 = 0) from by omega, ↓reduceIte, show k + 1 - 1 = k from by omega]
+    simp only [show ¬((↑(k + 1) : Int) ≤ 0) from by omega, ↓reduceIte,
+               show (↑(k + 1) : Int) - 1 = ↑k from by omega, Int.toNat_natCast]
     rw [push_getElem!_lt _ _ _ (by omega), ih hk]
 
 theorem allExpensesValid_push (expenses : Array Expense) (e : Expense) (mc : Nat)
@@ -77,8 +78,8 @@ theorem allExpensesValid_push (expenses : Array Expense) (e : Expense) (mc : Nat
     (hvalid : Pure.validExpense e mc = true) :
     Pure.allExpensesValid (expenses.push e) (expenses.push e).size mc = true := by
   unfold Pure.allExpensesValid
-  simp only [Array.size_push, show ¬(expenses.size + 1 = 0) from by omega, ↓reduceIte,
-             show expenses.size + 1 - 1 = expenses.size from by omega]
+  simp only [Array.size_push, show ¬((↑(expenses.size + 1) : Int) ≤ 0) from by omega, ↓reduceIte,
+             show (↑(expenses.size + 1) : Int) - 1 = ↑expenses.size from by omega, Int.toNat_natCast]
   rw [push_getElem!_last, allExpensesValid_prefix _ _ _ _ (le_refl _)]
   simp [hvalid, hprev]
 
@@ -90,7 +91,8 @@ theorem allSettlementsValid_prefix (arr : Array Settlement) (s : Settlement) (n 
   | succ k ih =>
     have hk : k ≤ arr.size := by omega
     unfold Pure.allSettlementsValid
-    simp only [show ¬(k + 1 = 0) from by omega, ↓reduceIte, show k + 1 - 1 = k from by omega]
+    simp only [show ¬((↑(k + 1) : Int) ≤ 0) from by omega, ↓reduceIte,
+               show (↑(k + 1) : Int) - 1 = ↑k from by omega, Int.toNat_natCast]
     rw [push_getElem!_lt _ _ _ (by omega), ih hk]
 
 theorem allSettlementsValid_push (settlements : Array Settlement) (s : Settlement) (mc : Nat)
@@ -98,8 +100,8 @@ theorem allSettlementsValid_push (settlements : Array Settlement) (s : Settlemen
     (hvalid : Pure.validSettlement s mc = true) :
     Pure.allSettlementsValid (settlements.push s) (settlements.push s).size mc = true := by
   unfold Pure.allSettlementsValid
-  simp only [Array.size_push, show ¬(settlements.size + 1 = 0) from by omega, ↓reduceIte,
-             show settlements.size + 1 - 1 = settlements.size from by omega]
+  simp only [Array.size_push, show ¬((↑(settlements.size + 1) : Int) ≤ 0) from by omega, ↓reduceIte,
+             show (↑(settlements.size + 1) : Int) - 1 = ↑settlements.size from by omega, Int.toNat_natCast]
   rw [push_getElem!_last, allSettlementsValid_prefix _ _ _ _ (le_refl _)]
   simp [hvalid, hprev]
 
@@ -130,18 +132,18 @@ prove_correct step by
        -- Invariant preservation needs the corresponding push lemma per action.
        | (cases action with
           | addExpense e =>
-            simp only [Pure.inv, Pure.validExpense] at *
+            simp only [Pure.inv] at *
             split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> simp_all <;>
-            (rw [show model.expenses.size + 1 = (model.expenses.push e).size from by
-                   simp [Array.size_push]];
+            (rw [show (↑model.expenses.size : Int) + 1 = ↑(model.expenses.push e).size from by
+                   rw [Array.size_push]; omega];
              exact allExpensesValid_push model.expenses e model.memberCount (by tauto)
                    (by simp [Pure.validExpense]; tauto))
           | addSettlement s =>
-            simp only [Pure.inv, Pure.validSettlement] at *
+            simp only [Pure.inv] at *
             split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
               simp_all <;>
-            (rw [show model.settlements.size + 1 = (model.settlements.push s).size from by
-                   simp [Array.size_push]];
+            (rw [show (↑model.settlements.size : Int) + 1 = ↑(model.settlements.push s).size from by
+                   rw [Array.size_push]; omega];
              exact allSettlementsValid_push model.settlements s model.memberCount (by tauto)
                    (by simp [Pure.validSettlement]; omega))))
 end StepProof
