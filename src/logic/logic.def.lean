@@ -83,7 +83,7 @@ method computeBalance (paidBy : Array Int) (amounts : Array Int) (shares : Array
     while i < expenseCount
       invariant invariant_1: (i ≤ expenseCount : Prop)
       invariant invariant_2: (balance = Pure.balanceOverExpenses paidBy amounts shares member i : Prop)
-      decreasing Int.toNat ((expenseCount : Int) - (i : Int))
+      decreasing expenseCount - i
     do
       let _t0 ← expenseDelta paidBy[i]! amounts[i]! shares[i]! member
       balance := balance + _t0
@@ -92,7 +92,7 @@ method computeBalance (paidBy : Array Int) (amounts : Array Int) (shares : Array
     while j < settlementCount
       invariant invariant_3: (j ≤ settlementCount : Prop)
       invariant invariant_4: (balance = Pure.balanceOverExpenses paidBy amounts shares member expenseCount + Pure.balanceOverSettlements settFrom settTo settAmounts member j : Prop)
-      decreasing Int.toNat ((settlementCount : Int) - (j : Int))
+      decreasing settlementCount - j
     do
       let _t1 ← settlementDelta settFrom[j]! settTo[j]! settAmounts[j]! member
       balance := balance + _t1
