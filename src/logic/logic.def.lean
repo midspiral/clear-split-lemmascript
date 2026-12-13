@@ -6,9 +6,8 @@ import «logic.types»
 
 set_option velvet.semantics.termination "total"
 
-method sumTo (arr : Array Int) (n : Int) returns (res : Int)
-  requires require_1: (0 ≤ n : Prop)
-  requires require_2: (n ≤ arr.size : Prop)
+method sumTo (arr : Array Int) (n : Nat) returns (res : Int)
+  requires require_1: (n ≤ arr.size : Prop)
   do
     return Pure.sumTo arr n
 
@@ -25,19 +24,17 @@ method settlementDelta («from» : Int) («to» : Int) (amount : Int) (member : 
   do
     return Pure.settlementDelta «from» «to» amount member
 
-method balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Array Int) (member : Int) (n : Int) returns (res : Int)
-  requires require_1: (0 ≤ n : Prop)
-  requires require_2: (n ≤ paidBy.size : Prop)
-  requires require_3: (n ≤ amounts.size : Prop)
-  requires require_4: (n ≤ shares.size : Prop)
+method balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Array Int) (member : Int) (n : Nat) returns (res : Int)
+  requires require_1: (n ≤ paidBy.size : Prop)
+  requires require_2: (n ≤ amounts.size : Prop)
+  requires require_3: (n ≤ shares.size : Prop)
   do
     return Pure.balanceOverExpenses paidBy amounts shares member n
 
-method balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Int) returns (res : Int)
-  requires require_1: (0 ≤ n : Prop)
-  requires require_2: (n ≤ settFrom.size : Prop)
-  requires require_3: (n ≤ settTo.size : Prop)
-  requires require_4: (n ≤ settAmounts.size : Prop)
+method balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Nat) returns (res : Int)
+  requires require_1: (n ≤ settFrom.size : Prop)
+  requires require_2: (n ≤ settTo.size : Prop)
+  requires require_3: (n ≤ settAmounts.size : Prop)
   do
     return Pure.balanceOverSettlements settFrom settTo settAmounts member n
 
@@ -45,9 +42,8 @@ method validExpense (e : Expense) (memberCount : Nat) returns (res : Bool)
   do
     return Pure.validExpense e memberCount
 
-method allExpensesValid (expenses : Array Expense) (n : Int) (memberCount : Nat) returns (res : Bool)
-  requires require_1: (0 ≤ n : Prop)
-  requires require_2: (n ≤ expenses.size : Prop)
+method allExpensesValid (expenses : Array Expense) (n : Nat) (memberCount : Nat) returns (res : Bool)
+  requires require_1: (n ≤ expenses.size : Prop)
   do
     return Pure.allExpensesValid expenses n memberCount
 
@@ -55,9 +51,8 @@ method validSettlement (s : Settlement) (memberCount : Nat) returns (res : Bool)
   do
     return Pure.validSettlement s memberCount
 
-method allSettlementsValid (settlements : Array Settlement) (n : Int) (memberCount : Nat) returns (res : Bool)
-  requires require_1: (0 ≤ n : Prop)
-  requires require_2: (n ≤ settlements.size : Prop)
+method allSettlementsValid (settlements : Array Settlement) (n : Nat) (memberCount : Nat) returns (res : Bool)
+  requires require_1: (n ≤ settlements.size : Prop)
   do
     return Pure.allSettlementsValid settlements n memberCount
 

@@ -8,12 +8,10 @@ datatype Action = addExpense(expense: Expense) | addSettlement(settlement: Settl
 
 datatype Model = Model(memberCount: nat, expenses: seq<Expense>, settlements: seq<Settlement>)
 
-function sumTo(arr: seq<int>, n: int): int
-  requires (0 <= n)
+function sumTo(arr: seq<int>, n: nat): int
   requires (n <= |arr|)
-  decreases n
 {
-  if (n <= 0) then
+  if (n == 0) then
     0
   else
     (sumTo(arr, (n - 1)) + arr[(n - 1)])
@@ -51,27 +49,23 @@ lemma settlementDelta_ensures(from: int, to: int, amount: int, member: int)
 {
 }
 
-function balanceOverExpenses(paidBy: seq<int>, amounts: seq<int>, shares: seq<int>, member: int, n: int): int
-  requires (0 <= n)
+function balanceOverExpenses(paidBy: seq<int>, amounts: seq<int>, shares: seq<int>, member: int, n: nat): int
   requires (n <= |paidBy|)
   requires (n <= |amounts|)
   requires (n <= |shares|)
-  decreases n
 {
-  if (n <= 0) then
+  if (n == 0) then
     0
   else
     (balanceOverExpenses(paidBy, amounts, shares, member, (n - 1)) + expenseDelta(paidBy[(n - 1)], amounts[(n - 1)], shares[(n - 1)], member))
 }
 
-function balanceOverSettlements(settFrom: seq<int>, settTo: seq<int>, settAmounts: seq<int>, member: int, n: int): int
-  requires (0 <= n)
+function balanceOverSettlements(settFrom: seq<int>, settTo: seq<int>, settAmounts: seq<int>, member: int, n: nat): int
   requires (n <= |settFrom|)
   requires (n <= |settTo|)
   requires (n <= |settAmounts|)
-  decreases n
 {
-  if (n <= 0) then
+  if (n == 0) then
     0
   else
     (balanceOverSettlements(settFrom, settTo, settAmounts, member, (n - 1)) + settlementDelta(settFrom[(n - 1)], settTo[(n - 1)], settAmounts[(n - 1)], member))
@@ -82,12 +76,10 @@ function validExpense(e: Expense, memberCount: nat): bool
   (((((e.paidBy >= 0) && (e.paidBy < memberCount)) && (e.amount >= 0)) && (|e.shares| == memberCount)) && (sumTo(e.shares, memberCount) == e.amount))
 }
 
-function allExpensesValid(expenses: seq<Expense>, n: int, memberCount: nat): bool
-  requires (0 <= n)
+function allExpensesValid(expenses: seq<Expense>, n: nat, memberCount: nat): bool
   requires (n <= |expenses|)
-  decreases n
 {
-  ((n <= 0) || (validExpense(expenses[(n - 1)], memberCount) && allExpensesValid(expenses, (n - 1), memberCount)))
+  ((n == 0) || (validExpense(expenses[(n - 1)], memberCount) && allExpensesValid(expenses, (n - 1), memberCount)))
 }
 
 function validSettlement(s: Settlement, memberCount: nat): bool
@@ -95,12 +87,10 @@ function validSettlement(s: Settlement, memberCount: nat): bool
   ((((((s.from >= 0) && (s.to >= 0)) && (s.from < memberCount)) && (s.to < memberCount)) && (s.from != s.to)) && (s.amount >= 0))
 }
 
-function allSettlementsValid(settlements: seq<Settlement>, n: int, memberCount: nat): bool
-  requires (0 <= n)
+function allSettlementsValid(settlements: seq<Settlement>, n: nat, memberCount: nat): bool
   requires (n <= |settlements|)
-  decreases n
 {
-  ((n <= 0) || (validSettlement(settlements[(n - 1)], memberCount) && allSettlementsValid(settlements, (n - 1), memberCount)))
+  ((n == 0) || (validSettlement(settlements[(n - 1)], memberCount) && allSettlementsValid(settlements, (n - 1), memberCount)))
 }
 
 function inv(model: Model): bool
