@@ -32,7 +32,7 @@ def sumTo (arr : Array Int) (n : Nat) : Int :=
   if _h0 : n = 0 then
     0
   else
-    sumTo arr (LemmaScript.checkedToNat ((n : Int) - (1 : Int))) + arr[((n : Int) - (1 : Int)).toNat]!
+    sumTo arr (_root_.LemmaScript.checkedToNat ((n : Int) - (1 : Int))) + arr[((n : Int) - (1 : Int)).toNat]!
 
 def expenseDelta (paidBy : Int) (amount : Int) (share : Int) (member : Int) : Int :=
   if paidBy = member then
@@ -53,13 +53,13 @@ def balanceOverExpenses (paidBy : Array Int) (amounts : Array Int) (shares : Arr
   if _h1 : n = 0 then
     0
   else
-    balanceOverExpenses paidBy amounts shares member (LemmaScript.checkedToNat ((n : Int) - (1 : Int))) + expenseDelta paidBy[((n : Int) - (1 : Int)).toNat]! amounts[((n : Int) - (1 : Int)).toNat]! shares[((n : Int) - (1 : Int)).toNat]! member
+    balanceOverExpenses paidBy amounts shares member (_root_.LemmaScript.checkedToNat ((n : Int) - (1 : Int))) + expenseDelta paidBy[((n : Int) - (1 : Int)).toNat]! amounts[((n : Int) - (1 : Int)).toNat]! shares[((n : Int) - (1 : Int)).toNat]! member
 
 def balanceOverSettlements (settFrom : Array Int) (settTo : Array Int) (settAmounts : Array Int) (member : Int) (n : Nat) : Int :=
   if _h2 : n = 0 then
     0
   else
-    balanceOverSettlements settFrom settTo settAmounts member (LemmaScript.checkedToNat ((n : Int) - (1 : Int))) + settlementDelta settFrom[((n : Int) - (1 : Int)).toNat]! settTo[((n : Int) - (1 : Int)).toNat]! settAmounts[((n : Int) - (1 : Int)).toNat]! member
+    balanceOverSettlements settFrom settTo settAmounts member (_root_.LemmaScript.checkedToNat ((n : Int) - (1 : Int))) + settlementDelta settFrom[((n : Int) - (1 : Int)).toNat]! settTo[((n : Int) - (1 : Int)).toNat]! settAmounts[((n : Int) - (1 : Int)).toNat]! member
 
 def validExpense (e : Expense) (memberCount : Nat) : Bool :=
   e.paidBy ≥ 0 ∧ e.paidBy < memberCount ∧ e.amount ≥ 0 ∧ (e.shares).size = memberCount ∧ sumTo e.shares memberCount = e.amount
@@ -68,7 +68,7 @@ def allExpensesValid (expenses : Array Expense) (n : Nat) (memberCount : Nat) : 
   if _h3 : n = 0 then
     true
   else
-    (if _h4 : (validExpense expenses[((n : Int) - (1 : Int)).toNat]! memberCount) = true then (allExpensesValid expenses (LemmaScript.checkedToNat ((n : Int) - (1 : Int))) memberCount) else false)
+    (if _h4 : (validExpense expenses[((n : Int) - (1 : Int)).toNat]! memberCount) = true then (allExpensesValid expenses (_root_.LemmaScript.checkedToNat ((n : Int) - (1 : Int))) memberCount) else false)
 
 def validSettlement (s : Settlement) (memberCount : Nat) : Bool :=
   s.«from» ≥ 0 ∧ s.«to» ≥ 0 ∧ s.«from» < memberCount ∧ s.«to» < memberCount ∧ s.«from» ≠ s.«to» ∧ s.amount ≥ 0
@@ -77,7 +77,7 @@ def allSettlementsValid (settlements : Array Settlement) (n : Nat) (memberCount 
   if _h5 : n = 0 then
     true
   else
-    (if _h6 : (validSettlement settlements[((n : Int) - (1 : Int)).toNat]! memberCount) = true then (allSettlementsValid settlements (LemmaScript.checkedToNat ((n : Int) - (1 : Int))) memberCount) else false)
+    (if _h6 : (validSettlement settlements[((n : Int) - (1 : Int)).toNat]! memberCount) = true then (allSettlementsValid settlements (_root_.LemmaScript.checkedToNat ((n : Int) - (1 : Int))) memberCount) else false)
 
 def inv (model : Model) : Bool :=
   allExpensesValid model.expenses (model.expenses).size model.memberCount ∧ allSettlementsValid model.settlements (model.settlements).size model.memberCount
