@@ -12,14 +12,14 @@ method sumTo (arr : Array Int) (n : Nat) returns (res : Int)
     return Pure.sumTo arr n
 
 method expenseDelta (paidBy : Int) (amount : Int) (share : Int) (member : Int) returns (res : Int)
-  ensures ensures_1: (paidBy = member → res = amount - share : Prop)
-  ensures ensures_2: (paidBy ≠ member → res = 0 - share : Prop)
+  ensures ensures_1: (paidBy = member → res = (amount : Int) - (share : Int) : Prop)
+  ensures ensures_2: (paidBy ≠ member → res = (0 : Int) - (share : Int) : Prop)
   do
     return Pure.expenseDelta paidBy amount share member
 
 method settlementDelta («from» : Int) («to» : Int) (amount : Int) (member : Int) returns (res : Int)
   ensures ensures_1: («from» = member → res = amount : Prop)
-  ensures ensures_2: («to» = member → «from» ≠ member → res = 0 - amount : Prop)
+  ensures ensures_2: («to» = member → «from» ≠ member → res = (0 : Int) - (amount : Int) : Prop)
   ensures ensures_3: («from» ≠ member → «to» ≠ member → res = 0 : Prop)
   do
     return Pure.settlementDelta «from» «to» amount member

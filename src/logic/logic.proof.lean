@@ -69,7 +69,8 @@ theorem allExpensesValid_prefix (arr : Array Expense) (e : Expense) (n : Nat) (m
   | succ k ih =>
     have hk : k ≤ arr.size := by omega
     unfold Pure.allExpensesValid
-    simp only [show ¬(k + 1 = 0) from by omega, ↓reduceIte, show k + 1 - 1 = k from by omega]
+    simp only [show ¬(k + 1 = 0) from by omega, ↓reduceDIte, LemmaScript.checkedToNat_eq,
+               show ((↑(k + 1) : Int) - 1).toNat = k from by omega]
     rw [push_getElem!_lt _ _ _ (by omega), ih hk]
 
 theorem allExpensesValid_push (expenses : Array Expense) (e : Expense) (mc : Nat)
@@ -77,8 +78,9 @@ theorem allExpensesValid_push (expenses : Array Expense) (e : Expense) (mc : Nat
     (hvalid : Pure.validExpense e mc = true) :
     Pure.allExpensesValid (expenses.push e) (expenses.push e).size mc = true := by
   unfold Pure.allExpensesValid
-  simp only [Array.size_push, show ¬(expenses.size + 1 = 0) from by omega, ↓reduceIte,
-             show expenses.size + 1 - 1 = expenses.size from by omega]
+  simp only [Array.size_push, show ¬(expenses.size + 1 = 0) from by omega, ↓reduceDIte,
+             LemmaScript.checkedToNat_eq,
+             show ((↑(expenses.size + 1) : Int) - 1).toNat = expenses.size from by omega]
   rw [push_getElem!_last, allExpensesValid_prefix _ _ _ _ (le_refl _)]
   simp [hvalid, hprev]
 
@@ -90,7 +92,8 @@ theorem allSettlementsValid_prefix (arr : Array Settlement) (s : Settlement) (n 
   | succ k ih =>
     have hk : k ≤ arr.size := by omega
     unfold Pure.allSettlementsValid
-    simp only [show ¬(k + 1 = 0) from by omega, ↓reduceIte, show k + 1 - 1 = k from by omega]
+    simp only [show ¬(k + 1 = 0) from by omega, ↓reduceDIte, LemmaScript.checkedToNat_eq,
+               show ((↑(k + 1) : Int) - 1).toNat = k from by omega]
     rw [push_getElem!_lt _ _ _ (by omega), ih hk]
 
 theorem allSettlementsValid_push (settlements : Array Settlement) (s : Settlement) (mc : Nat)
@@ -98,8 +101,9 @@ theorem allSettlementsValid_push (settlements : Array Settlement) (s : Settlemen
     (hvalid : Pure.validSettlement s mc = true) :
     Pure.allSettlementsValid (settlements.push s) (settlements.push s).size mc = true := by
   unfold Pure.allSettlementsValid
-  simp only [Array.size_push, show ¬(settlements.size + 1 = 0) from by omega, ↓reduceIte,
-             show settlements.size + 1 - 1 = settlements.size from by omega]
+  simp only [Array.size_push, show ¬(settlements.size + 1 = 0) from by omega, ↓reduceDIte,
+             LemmaScript.checkedToNat_eq,
+             show ((↑(settlements.size + 1) : Int) - 1).toNat = settlements.size from by omega]
   rw [push_getElem!_last, allSettlementsValid_prefix _ _ _ _ (le_refl _)]
   simp [hvalid, hprev]
 
@@ -160,7 +164,7 @@ theorem sumDeltas_no_payer (paidBy : Int) (amount : Int) (shares : Array Int) (n
     (h : ¬(0 ≤ paidBy ∧ paidBy < ↑n)) :
     sumDeltas paidBy amount shares n = -Pure.sumTo shares n := by
   induction n with
-  | zero => unfold sumDeltas Pure.sumTo; omega
+  | zero => unfold sumDeltas Pure.sumTo; simp
   | succ k ih =>
     unfold sumDeltas Pure.sumTo Pure.expenseDelta
     have hk : ¬(k + 1 = 0) := by omega
